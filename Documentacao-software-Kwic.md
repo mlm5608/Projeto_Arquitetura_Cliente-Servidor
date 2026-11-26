@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.1 |
-| **Data** | 22/11/2026 |
-| **Autor(es)** | Miguel Moreira, Henrique Gonzalez Cruz |
+| **Versão do documento** | 1.2 |
+| **Data** | 26/11/2026 |
+| **Autor(es)** | Bianca Alves, Beatriz Feitosa, Felipe Penha, Henrique Gonzalez, Matheus Sivero, Miguel Moreira |
 | **Status** | Revisado — sistema implementado; execução formal dos testes pendente |
 | **Aprovado por** | *(a preencher — professor/avaliador da disciplina)* |
 
@@ -13,7 +13,13 @@
 | Versão | Data | Autor | Descrição da alteração |
 |---|---|---|---|
 | 1.0 | 18/09/2026 | Miguel Moreira | Criação do documento a partir de levantamento de requisitos |
-| 1.1 | 22/11/2026 | Equipe de desenvolvimento | Atualização após a implementação: stack definida (MySQL, Express, Vite, Tailwind CSS); carrinho persistido no banco; endereço no cadastro; cancelamento exclusivo do cliente; novos RF-20, RNF-09 e RN-09 a RN-11; modelo de dados (6.5) e endpoints (6.9); ADR-07 a ADR-12; casos de teste CT-22 a CT-36; matriz de rastreabilidade completa; correção do sumário e da numeração das seções 10 e 11 |
+| 1.0.1 | 02/10/2026 | Bianca Alves | Detalhamento dos requisitos funcionais e das regras de negócio |
+| 1.0.2 | 16/10/2026 | Beatriz Feitosa | Inclusão dos requisitos não funcionais e das considerações sobre a LGPD |
+| 1.0.3 | 30/10/2026 | Felipe Penha | Elaboração dos diagramas e da visão arquitetural |
+| 1.0.4 | 06/11/2026 | Henrique Gonzalez | Elaboração do plano de testes manuais |
+| 1.0.5 | 13/11/2026 | Matheus Sivero | Revisão do glossário e das decisões de arquitetura |
+| 1.1 | 22/11/2026 | Equipe de desenvolvimento | Atualização após a implementação: stack definida (MySQL, Express, Vite, Tailwind CSS); carrinho persistido no banco; endereço no cadastro; cancelamento exclusivo do cliente; novos RF-20, RNF-09 e RN-09 a RN-11; modelo de dados (6.6) e endpoints (6.13); ADR-07 a ADR-12; casos de teste CT-22 a CT-36; matriz de rastreabilidade completa; correção do sumário e da numeração das seções 10 e 11 |
+| 1.2 | 26/11/2026 | Equipe do projeto | Reorganização do conteúdo no modelo padrão de documentação e atualização da lista de autores |
 
 ---
 
@@ -28,8 +34,7 @@
 7. [Plano e Casos de Teste](#7-plano-e-casos-de-teste)
 8. [Matriz de Rastreabilidade](#8-matriz-de-rastreabilidade-requisitos-x-testes-x-código-fonte)
 9. [Glossário](#9-glossário)
-10. [Diagramas](#10-diagramas)
-11. [Anexos e Referências](#11-anexos-e-referências)
+10. [Anexos e Referências](#10-anexos-e-referências)
 
 ---
 
@@ -371,7 +376,22 @@ Sistema web de pedidos composto por um **cliente** (front-end em **React**, com 
 ### Convenção de ID
 `RNF-XX` (Requisito Não Funcional número XX)
 
-### 4.1 Lista de Requisitos Não Funcionais
+### 4.1 Categorias segundo ISO/IEC 25010
+
+A ISO/IEC 25010 define 8 características de qualidade de produto de software. Use-as para classificar cada RNF:
+
+| Característica ISO 25010 | Subcaracterísticas | Descrição |
+|---|---|---|
+| **Adequação Funcional** | Completude, Corretude, Pertinência funcional | O quanto o sistema atende às funções especificadas e às necessidades reais. |
+| **Eficiência de Desempenho** | Comportamento temporal, Utilização de recursos, Capacidade | Desempenho relativo à quantidade de recursos usados (tempo de resposta, throughput, uso de CPU/memória). |
+| **Compatibilidade** | Coexistência, Interoperabilidade | Capacidade de coexistir com outros sistemas e trocar informações com eles. |
+| **Usabilidade** | Reconhecibilidade, Aprendizagem, Operabilidade, Proteção contra erros, Estética, Acessibilidade | Facilidade de uso e aprendizado pelo usuário. |
+| **Confiabilidade** | Maturidade, Disponibilidade, Tolerância a falhas, Recuperabilidade | Capacidade de manter um nível de desempenho sob condições especificadas. |
+| **Segurança** | Confidencialidade, Integridade, Não repúdio, Responsabilização (accountability), Autenticidade | Proteção de informações e dados contra acesso não autorizado. |
+| **Manutenibilidade** | Modularidade, Reusabilidade, Analisabilidade, Modificabilidade, Testabilidade | Facilidade de modificar e evoluir o software. |
+| **Portabilidade** | Adaptabilidade, Instalabilidade, Substituibilidade | Facilidade de transferir o software entre ambientes. |
+
+### 4.2 Lista de Requisitos Não Funcionais
 
 | ID | Característica ISO 25010 | Subcaracterística | Descrição | Critério de aceite / Métrica | Prioridade |
 |---|---|---|---|---|---|
@@ -379,13 +399,13 @@ Sistema web de pedidos composto por um **cliente** (front-end em **React**, com 
 | RNF-02 | Confiabilidade | Tolerância a falhas | O sistema não deve permitir a criação de um pedido em estado inconsistente (ex.: item sem estoque, total divergente), inclusive em acessos simultâneos: checkout, cancelamento e mudança de status devem ser executados em transações com bloqueio de linhas. | Nenhuma inconsistência entre pedido criado e estoque/total nos testes da seção 7 (incluindo CT-22, CT-23 e CT-29) | Alta |
 | RNF-03 | Usabilidade | Operabilidade | As telas de catálogo, carrinho e checkout devem ser claras o suficiente para uso sem necessidade de manual. | Grupo consegue operar o fluxo completo sem consulta externa | Média |
 | RNF-04 | Segurança | Confidencialidade / Autenticidade | Senhas de cliente e administrador devem ser armazenadas com hash (nunca em texto puro); acesso a rotas deve ser controlado por token (JWT com validade de 2 horas) e perfil. | Uso de biblioteca de hash (bcryptjs) + middleware de autenticação/autorização em todas as rotas protegidas | Alta |
-| RNF-05 | Manutenibilidade | Modularidade | O back-end deve ser organizado em camadas (rotas, controllers, serviços, acesso a dados), mesmo sendo uma aplicação única (sem microsserviços). | Estrutura de pastas separando essas responsabilidades (seção 6.7) | Média |
-| RNF-06 | Compatibilidade | Interoperabilidade | A API deve expor endpoints REST em formato JSON, consumíveis pelo front-end React e testáveis por ferramentas externas (ex.: Postman/Insomnia/Thunder Client). | Endpoints documentados (seção 6.9) e testáveis via ferramenta HTTP externa | Média |
+| RNF-05 | Manutenibilidade | Modularidade | O back-end deve ser organizado em camadas (rotas, controllers, serviços, acesso a dados), mesmo sendo uma aplicação única (sem microsserviços). | Estrutura de pastas separando essas responsabilidades (seção 6.11) | Média |
+| RNF-06 | Compatibilidade | Interoperabilidade | A API deve expor endpoints REST em formato JSON, consumíveis pelo front-end React e testáveis por ferramentas externas (ex.: Postman/Insomnia/Thunder Client). | Endpoints documentados (seção 6.13) e testáveis via ferramenta HTTP externa | Média |
 | RNF-07 | Portabilidade | Adaptabilidade | O sistema deve poder ser executado em diferentes máquinas de desenvolvimento a partir de variáveis de ambiente (ex.: host, porta e credenciais do banco, segredo do JWT, URL da API). | Uso de arquivos `.env` (com modelos `.env.example`) para configuração sensível/variável, no back-end e no front-end | Média |
 | RNF-08 | Adequação Funcional | Corretude | O total do pedido deve sempre corresponder à soma correta dos itens, calculado no servidor — nunca confiando em valor vindo do cliente. | Testes de checkout (seção 7) validam total correto mesmo com manipulação do front-end | Alta |
 | RNF-09 | Usabilidade | Operabilidade | As telas do cliente e do administrador devem ser responsivas, funcionando em telas de computador e de celular, sem rolagem horizontal da página. | Telas principais verificadas com a janela estreita (CT-34) | Média |
 
-### 4.2 Conformidade com a LGPD (Lei nº 13.709/2018)
+### 4.3 Conformidade com a LGPD (Lei nº 13.709/2018)
 
 Conforme informado pelo grupo, o sistema utilizará apenas **dados fictícios/genéricos** de usuários (clientes e administrador), sem dados pessoais reais. Por esse motivo, os requisitos RNF-L01 a RNF-L10 do template original **não são obrigatórios** nesta entrega acadêmica.
 
@@ -394,6 +414,10 @@ Ainda assim, como o sistema **estrutural e conceitualmente** trata dados que ser
 - Controle de acesso por perfil, evitando que um cliente veja dados de outro (RF-09, RF-19).
 
 Caso o projeto evolua para uso com dados reais de usuários (fora do contexto acadêmico), esta seção deve ser revisitada e os requisitos RNF-L01 a RNF-L10 (finalidade, consentimento, minimização, direitos do titular, segurança e sigilo, retenção, registro de operações, notificação de incidentes, privacy by design, transferência internacional) devem ser reincorporados e detalhados.
+
+### 4.4 Mapeamento RNF × ISO 25010 × LGPD
+
+*(não informado na documentação original)*
 
 ---
 
@@ -434,19 +458,202 @@ Caso o projeto evolua para uso com dados reais de usuários (fora do contexto ac
 
 ## 6. Projeto e Arquitetura do Software
 
-### 6.1 Visão arquitetural
+### 6.1 Diagrama de casos de uso
+
+**Versão Mermaid**
+
+```mermaid
+flowchart LR
+  U["Usuário"]
+  C["Cliente"]
+  A["Administrador"]
+  C -- "é um" --> U
+  A -- "é um" --> U
+
+  subgraph SISTEMA["Sistema de Pedidos"]
+    direction LR
+    LOGIN(["Autenticar-se<br/>RF-02, RF-11"])
+
+    CAD(["Cadastrar-se<br/>RF-01"])
+    CAT(["Visualizar catálogo<br/>RF-03"])
+    DET(["Visualizar detalhes do produto<br/>RF-04"])
+    ADD(["Adicionar produto ao carrinho<br/>RF-05"])
+    ALT(["Alterar / remover item do carrinho<br/>RF-06"])
+    CAR(["Visualizar carrinho e total<br/>RF-07"])
+    FIN(["Finalizar pedido<br/>RF-08"])
+    HIS(["Consultar histórico e status<br/>RF-09"])
+    CANC(["Cancelar pedido<br/>RF-10"])
+
+    EST(["Validar estoque<br/>RN-02"])
+    TOT(["Calcular total no servidor<br/>RF-17"])
+    PAG(["Efetuar pagamento simulado"])
+    DEV(["Devolver estoque<br/>RN-08"])
+
+    PCAD(["Cadastrar produto<br/>RF-12"])
+    PED(["Editar produto<br/>RF-13"])
+    PREM(["Remover produto<br/>RF-14"])
+    PINA(["Inativar produto"])
+    PEST(["Controlar estoque<br/>RF-15"])
+    PLIS(["Listar pedidos recebidos<br/>RF-16"])
+    PSTA(["Atualizar status do pedido<br/>RF-18"])
+    TRANS(["Validar transição de status<br/>RN-07"])
+  end
+
+  U --- LOGIN
+  C --- CAD & CAT & DET & ADD & ALT & CAR & FIN & HIS & CANC
+  A --- PCAD & PED & PREM & PEST & PLIS & PSTA
+
+  ADD -. "«include»" .-> EST
+  ALT -. "«include»" .-> EST
+  FIN -. "«include»" .-> EST
+  FIN -. "«include»" .-> TOT
+  FIN -. "«include»" .-> PAG
+  CANC -. "«include»" .-> DEV
+  PSTA -. "«include»" .-> TRANS
+  PINA -. "«extend» [produto vinculado a pedidos]" .-> PREM
+```
+
+**Versão PlantUML**
+
+```plantuml
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+
+actor "Usuário" as U
+actor "Cliente" as C
+actor "Administrador" as A
+U <|-- C
+U <|-- A
+
+rectangle "Sistema de Pedidos" {
+  usecase "Autenticar-se\n(RF-02, RF-11)" as UC_LOGIN
+
+  usecase "Cadastrar-se\n(RF-01)" as UC_CAD
+  usecase "Visualizar catálogo\n(RF-03)" as UC_CAT
+  usecase "Visualizar detalhes\ndo produto (RF-04)" as UC_DET
+  usecase "Adicionar produto\nao carrinho (RF-05)" as UC_ADD
+  usecase "Alterar / remover item\ndo carrinho (RF-06)" as UC_ALT
+  usecase "Visualizar carrinho\ne total (RF-07)" as UC_CAR
+  usecase "Finalizar pedido\n(RF-08)" as UC_FIN
+  usecase "Consultar histórico\ne status (RF-09)" as UC_HIS
+  usecase "Cancelar pedido\n(RF-10)" as UC_CANC
+
+  usecase "Validar estoque\n(RN-02)" as UC_EST
+  usecase "Calcular total\nno servidor (RF-17)" as UC_TOT
+  usecase "Efetuar pagamento\nsimulado" as UC_PAG
+  usecase "Devolver estoque\n(RN-08)" as UC_DEV
+
+  usecase "Cadastrar produto\n(RF-12)" as UC_PCAD
+  usecase "Editar produto\n(RF-13)" as UC_PED
+  usecase "Remover produto\n(RF-14)" as UC_PREM
+  usecase "Inativar produto" as UC_PINA
+  usecase "Controlar estoque\n(RF-15)" as UC_PEST
+  usecase "Listar pedidos\nrecebidos (RF-16)" as UC_PLIS
+  usecase "Atualizar status\ndo pedido (RF-18)" as UC_PSTA
+  usecase "Validar transição\nde status (RN-07)" as UC_TRANS
+}
+
+U --> UC_LOGIN
+
+C --> UC_CAD
+C --> UC_CAT
+C --> UC_DET
+C --> UC_ADD
+C --> UC_ALT
+C --> UC_CAR
+C --> UC_FIN
+C --> UC_HIS
+C --> UC_CANC
+
+A --> UC_PCAD
+A --> UC_PED
+A --> UC_PREM
+A --> UC_PEST
+A --> UC_PLIS
+A --> UC_PSTA
+
+UC_ADD ..> UC_EST : <<include>>
+UC_ALT ..> UC_EST : <<include>>
+UC_FIN ..> UC_EST : <<include>>
+UC_FIN ..> UC_TOT : <<include>>
+UC_FIN ..> UC_PAG : <<include>>
+UC_CANC ..> UC_DEV : <<include>>
+UC_PSTA ..> UC_TRANS : <<include>>
+UC_PINA ..> UC_PREM : <<extend>>\n[produto vinculado\na pedidos]
+@enduml
+````
+
+**Descrição dos atores**
+
+| Ator | Descrição | Casos de uso associados |
+|---|---|---|
+| Cliente | Ator do sistema: navega, compra e acompanha pedidos | Autenticar-se, Cadastrar-se, Visualizar catálogo, Visualizar detalhes do produto, Adicionar produto ao carrinho, Alterar / remover item do carrinho, Visualizar carrinho e total, Finalizar pedido, Consultar histórico e status, Cancelar pedido |
+| Administrador | Ator do sistema: gerencia produtos e pedidos | Autenticar-se, Cadastrar produto, Editar produto, Remover produto, Controlar estoque, Listar pedidos recebidos, Atualizar status do pedido |
+
+**Lista de casos de uso**
+
+| ID | Caso de uso | Ator(es) | Requisito(s) funcional(is) relacionado(s) |
+|---|---|---|---|
+| — | Autenticar-se | Cliente, Administrador | RF-02, RF-11 |
+| — | Cadastrar-se | Cliente | RF-01 |
+| — | Visualizar catálogo | Cliente | RF-03 |
+| — | Visualizar detalhes do produto | Cliente | RF-04 |
+| — | Adicionar produto ao carrinho | Cliente | RF-05 |
+| — | Alterar / remover item do carrinho | Cliente | RF-06 |
+| — | Visualizar carrinho e total | Cliente | RF-07 |
+| — | Finalizar pedido | Cliente | RF-08 |
+| — | Consultar histórico e status | Cliente | RF-09 |
+| — | Cancelar pedido | Cliente | RF-10 |
+| — | Cadastrar produto | Administrador | RF-12 |
+| — | Editar produto | Administrador | RF-13 |
+| — | Remover produto | Administrador | RF-14 |
+| — | Controlar estoque | Administrador | RF-15 |
+| — | Listar pedidos recebidos | Administrador | RF-16 |
+| — | Atualizar status do pedido | Administrador | RF-18 |
+
+### 6.2 Visão arquitetural
+
 Arquitetura **cliente-servidor**, com front-end e back-end desacoplados:
 - **Cliente:** Single Page Application em **React** (Vite, React Router e Tailwind CSS), executada no navegador, consumindo a API do servidor. As telas de cliente e de administrador são protegidas por perfil também no front-end (a autorização definitiva é feita no servidor).
 - **Servidor:** aplicação **Node.js** com **Express**, expondo uma **API REST** organizada internamente em camadas (rotas → middlewares → controllers → serviços → acesso a dados), sem uso de microsserviços — o back-end é uma aplicação única.
 - **Persistência:** banco de dados **relacional MySQL**, acessado com o driver `mysql2` (SQL direto, sem ORM).
 
-### 6.2 Diagrama de arquitetura (visão geral)
+### 6.3 Diagrama de arquitetura (visão geral)
 
-O diagrama de camadas está na seção 10 (Diagramas — "Camadas"). Em resumo, o caminho de uma requisição é:
+```mermaid
+flowchart TB
+  subgraph CLI["CLIENTE — React (navegador)"]
+    direction TB
+    P["pages"] --> C["components"] --> CS["services<br/>(chamadas à API)"]
+  end
+
+  subgraph SRV["SERVIDOR — Node.js (API REST)"]
+    direction TB
+    R["Camada de Rotas<br/>routes"]
+    M["Middlewares<br/>autenticação JWT + perfil"]
+    CT["Camada de Controllers<br/>controllers"]
+    SV["Camada de Serviços / Regras de Negócio<br/>services — RN-02 a RN-08<br/>Autenticação • Pagamento simulado"]
+    RP["Camada de Acesso a Dados<br/>models / repositories"]
+    R --> M --> CT --> SV --> RP
+  end
+
+  DB[("Banco de Dados Relacional<br/>PostgreSQL / MySQL")]
+
+  CS -- "HTTP / JSON (REST)" --> R
+  RP -- "SQL" --> DB
+```
+
+Em resumo, o caminho de uma requisição é:
 
 `Cliente (React) → HTTP/JSON → Rotas → Middlewares (JWT e perfil) → Controllers → Serviços (regras de negócio) → Models (SQL) → MySQL`
 
-### 6.3 Componentes / Módulos
+### 6.4 Componentes / Módulos
 
 | Componente | Responsabilidade | Tecnologia |
 |---|---|---|
@@ -456,7 +663,7 @@ O diagrama de camadas está na seção 10 (Diagramas — "Camadas"). Em resumo, 
 | Módulo de Autenticação | Cadastro, login, geração e validação de token (JWT), controle de perfil (cliente/admin) | Node.js (jsonwebtoken + bcryptjs) |
 | Módulo de Pagamento Simulado | Simula aprovação ou recusa de pagamento no checkout, sem gateway real (`server/src/utils/payment.js`) | Node.js (lógica interna) |
 
-### 6.4 Stack tecnológica
+### 6.5 Stack tecnológica
 
 | Camada | Tecnologia / Ferramenta | Versão |
 |---|---|---|
@@ -472,9 +679,9 @@ O diagrama de camadas está na seção 10 (Diagramas — "Camadas"). Em resumo, 
 | Teste manual da API | Thunder Client (VS Code) ou Postman | — |
 | CI/CD | Não aplicável (projeto acadêmico, execução local) | — |
 
-### 6.5 Modelo de dados
+### 6.6 Modelo de dados
 
-Modelo relacional implementado em `server/database/schema.sql` (MySQL, mecanismo InnoDB). Nomes de tabelas e colunas estão em inglês; a primeira coluna indica a classe correspondente do diagrama de classes (seção 10). O diagrama entidade-relacionamento (DER) ainda não foi elaborado e será incluído na seção 10, junto aos demais diagramas.
+Modelo relacional implementado em `server/database/schema.sql` (MySQL, mecanismo InnoDB). Nomes de tabelas e colunas estão em inglês; a primeira coluna indica a classe correspondente do diagrama de classes (seção 6.7). O diagrama entidade-relacionamento (DER) ainda não foi elaborado e será incluído na seção 6, junto aos demais diagramas.
 
 | Tabela (classe) | Colunas principais | Chaves e restrições |
 |---|---|---|
@@ -491,7 +698,132 @@ Observações:
 - O endereço de entrega fica na tabela `users` (CEP, número e complemento).
 - A conta de administrador e os produtos de exemplo são criados por `server/database/seed.js`.
 
-### 6.6 Decisões de arquitetura (ADR resumido)
+### 6.7 Diagrama de classes
+
+```mermaid
+classDiagram
+  direction LR
+
+  class Usuario {
+    -int id
+    -string nome
+    -string email
+    -string senhaHash
+    -Perfil perfil
+    +validarSenha(string senha) bool
+  }
+  class Produto {
+    -int id
+    -string nome
+    -string descricao
+    -decimal preco
+    -int estoque
+    -bool ativo
+    +temEstoque(int qtd) bool
+    +decrementarEstoque(int qtd) void
+    +devolverEstoque(int qtd) void
+    +inativar() void
+  }
+  class Carrinho {
+    +adicionarItem(Produto p, int qtd) void
+    +alterarQuantidade(Produto p, int qtd) void
+    +removerItem(Produto p) void
+    +calcularTotal() decimal
+  }
+  class ItemCarrinho {
+    -int quantidade
+    +subtotal() decimal
+  }
+  class Pedido {
+    -int id
+    -date dataCriacao
+    -StatusPedido status
+    -decimal total
+    +calcularTotal() decimal
+    +cancelar() void
+    +atualizarStatus(StatusPedido novo) void
+  }
+  class ItemPedido {
+    -int quantidade
+    -decimal precoUnitario
+    +subtotal() decimal
+  }
+  class Perfil {
+    <<enumeration>>
+    CLIENTE
+    ADMINISTRADOR
+  }
+  class StatusPedido {
+    <<enumeration>>
+    PENDENTE
+    CONFIRMADO
+    ENTREGUE
+    CANCELADO
+  }
+
+  Usuario "1" --> "0..*" Pedido : realiza
+  Usuario "1" --> "0..1" Carrinho : possui
+  Carrinho "1" *-- "0..*" ItemCarrinho : contém
+  Pedido "1" *-- "1..*" ItemPedido : contém
+  ItemCarrinho "0..*" --> "1" Produto : refere-se a
+  ItemPedido "0..*" --> "1" Produto : refere-se a
+  Usuario --> Perfil
+  Pedido --> StatusPedido
+```
+
+**Descrição das principais classes**
+
+*(não informado na documentação original)*
+
+### 6.8 Diagrama de sequência
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as Cliente
+  participant F as Front-end (React)
+  participant A as authMiddleware
+  participant C as PedidoController
+  participant S as PedidoService
+  participant PG as PagamentoSimulado
+  participant DB as Banco de Dados
+
+  U->>F: confirma carrinho e avança para o checkout
+  F->>A: POST /pedidos (itens + token JWT)
+  A->>A: valida token e perfil "cliente"
+  alt token ausente, inválido ou expirado
+    A-->>F: 401 Não autorizado
+    F-->>U: exibe erro de autenticação
+  else perfil sem permissão
+    A-->>F: 403 Acesso proibido
+  else acesso permitido
+    A->>C: repassa requisição
+    C->>S: finalizarPedido(clienteId, itens)
+    S->>DB: busca produtos (preço atual e estoque)
+    DB-->>S: produtos
+    S->>S: calcularTotal(itens) — ignora total enviado pelo cliente (RN-05)
+    alt estoque insuficiente em algum item (RN-02)
+      S-->>C: erro de estoque (item afetado)
+      C-->>F: resposta de erro
+      F-->>U: informa item afetado e pede ajuste do carrinho
+    else estoque suficiente
+      S->>PG: aprovarPagamento(total)
+      PG-->>S: pagamento aprovado (simulado)
+      S->>DB: cria pedido "Pendente" + itens, fixa total (RN-06) e decrementa estoque (RN-03)
+      DB-->>S: pedido criado
+      S-->>C: pedido
+      C-->>F: 201 Pedido criado
+      F->>F: esvazia o carrinho
+      F-->>U: exibe confirmação do pedido
+    end
+  end
+```
+
+### 6.9 Padrões de projeto (GoF) utilizados
+
+*(não informado na documentação original)*
+
+### 6.10 Decisões de arquitetura (ADR resumido)
 
 | ID | Decisão | Contexto | Alternativas consideradas | Justificativa |
 |---|---|---|---|---|
@@ -508,7 +840,7 @@ Observações:
 | ADR-11 | Remover produtos por inativação (soft delete) | Produtos vinculados a pedidos não podem ser apagados sem perder o histórico | Exclusão física | Preserva o histórico de pedidos (RN-10) |
 | ADR-12 | Código, rotas e status em inglês; interface e mensagens ao usuário em português | Definição do grupo para o código; público final é falante de português | Código em português | Segue a convenção de mercado para código, mantendo a interface no idioma do usuário |
 
-### 6.7 Estrutura de pastas do projeto
+### 6.11 Estrutura de pastas do projeto
 
 ```
 /client (React + Vite)
@@ -558,13 +890,13 @@ Observações:
   Documentacao_Sistema_Pedidos.md
 ```
 
-### 6.8 Integrações externas
+### 6.12 Integrações externas
 
 | Sistema externo | Finalidade | Protocolo | Observações |
 |---|---|---|---|
 | *(nenhuma)* | Pagamento é simulado internamente, sem gateway real | — | Ver seção 2.3 (Fora do escopo) |
 
-### 6.9 Endpoints da API
+### 6.13 Endpoints da API
 
 URL base: `http://localhost:3000/api`. Formato JSON. As rotas protegidas exigem o cabeçalho `Authorization: Bearer <token>` e podem responder 401 (token ausente, inválido ou expirado) e 403 (perfil sem permissão). Erros retornam `{ "message": "..." }` com o código HTTP correspondente: 400 (dados inválidos), 402 (pagamento recusado), 404 (não encontrado) e 409 (conflito com regra de negócio).
 
@@ -599,6 +931,10 @@ URL base: `http://localhost:3000/api`. Formato JSON. As rotas protegidas exigem 
 
 ### 7.1 Estratégia de testes
 Testes **manuais**, executados pelo grupo a cada alteração relevante no back-end ou front-end, cobrindo os fluxos principais de ambos os perfis (cliente e administrador) e as regras de negócio críticas (estoque, cálculo de total, transições de status). Os casos que dependem de chamadas diretas à API (ex.: manipulação do total, acesso com perfil errado, transições de status inválidas) são executados com uma ferramenta HTTP (Thunder Client ou Postman), usando os tokens de um cliente e do administrador.
+
+**Testes unitários com JUnit**
+
+Conforme a documentação original, não há testes automatizados (unitários/integração); apenas testes manuais.
 
 ### 7.2 Ambientes de teste
 
@@ -676,8 +1012,8 @@ Testes **manuais**, executados pelo grupo a cada alteração relevante no back-e
 | RNF-02 | Confiabilidade (sem pedidos inconsistentes, inclusive em concorrência) | CT-22, CT-23, CT-29 | `server/src/services/orderService.js`, `server/src/utils/transaction.js` | Concluído | Pendente |
 | RNF-03 | Usabilidade (fluxo claro sem manual) | CT-07, CT-08, CT-09, CT-10 | `client/src/pages/` | Concluído | Pendente |
 | RNF-04 | Segurança (hash de senha, token) | CT-01, CT-04, CT-16, CT-17, CT-26 | `server/src/middlewares/authMiddleware.js`, `server/src/utils/hash.js`, `server/src/utils/jwt.js` | Concluído | Pendente |
-| RNF-05 | Manutenibilidade (camadas) | Inspeção da estrutura de pastas (seção 6.7) | `server/src/` (routes, middlewares, controllers, services, models) | Concluído | Pendente |
-| RNF-06 | API REST em JSON, documentada | CT-11, CT-26 | `server/src/routes/`, seção 6.9 deste documento | Concluído | Pendente |
+| RNF-05 | Manutenibilidade (camadas) | Inspeção da estrutura de pastas (seção 6.11) | `server/src/` (routes, middlewares, controllers, services, models) | Concluído | Pendente |
+| RNF-06 | API REST em JSON, documentada | CT-11, CT-26 | `server/src/routes/`, seção 6.13 deste documento | Concluído | Pendente |
 | RNF-07 | Configuração por variáveis de ambiente | Execução em outra máquina a partir dos `.env.example` | `server/.env.example`, `client/.env.example`, `server/src/config/db.js` | Concluído | Pendente |
 | RNF-08 | Corretude do cálculo do total | CT-11 | `server/src/services/orderService.js` | Concluído | Pendente |
 | RNF-09 | Responsividade | CT-34 | `client/src/` (Tailwind CSS) | Concluído | Pendente |
@@ -720,282 +1056,7 @@ Testes **manuais**, executados pelo grupo a cada alteração relevante no back-e
 
 ---
 
-## 10. Diagramas
-
-//Camadas
-
-```mermaid
-flowchart TB
-  subgraph CLI["CLIENTE — React (navegador)"]
-    direction TB
-    P["pages"] --> C["components"] --> CS["services<br/>(chamadas à API)"]
-  end
-
-  subgraph SRV["SERVIDOR — Node.js (API REST)"]
-    direction TB
-    R["Camada de Rotas<br/>routes"]
-    M["Middlewares<br/>autenticação JWT + perfil"]
-    CT["Camada de Controllers<br/>controllers"]
-    SV["Camada de Serviços / Regras de Negócio<br/>services — RN-02 a RN-08<br/>Autenticação • Pagamento simulado"]
-    RP["Camada de Acesso a Dados<br/>models / repositories"]
-    R --> M --> CT --> SV --> RP
-  end
-
-  DB[("Banco de Dados Relacional<br/>PostgreSQL / MySQL")]
-
-  CS -- "HTTP / JSON (REST)" --> R
-  RP -- "SQL" --> DB
-```
-
-//Sequencia
-
-```mermaid
-sequenceDiagram
-  autonumber
-  actor U as Cliente
-  participant F as Front-end (React)
-  participant A as authMiddleware
-  participant C as PedidoController
-  participant S as PedidoService
-  participant PG as PagamentoSimulado
-  participant DB as Banco de Dados
-
-  U->>F: confirma carrinho e avança para o checkout
-  F->>A: POST /pedidos (itens + token JWT)
-  A->>A: valida token e perfil "cliente"
-  alt token ausente, inválido ou expirado
-    A-->>F: 401 Não autorizado
-    F-->>U: exibe erro de autenticação
-  else perfil sem permissão
-    A-->>F: 403 Acesso proibido
-  else acesso permitido
-    A->>C: repassa requisição
-    C->>S: finalizarPedido(clienteId, itens)
-    S->>DB: busca produtos (preço atual e estoque)
-    DB-->>S: produtos
-    S->>S: calcularTotal(itens) — ignora total enviado pelo cliente (RN-05)
-    alt estoque insuficiente em algum item (RN-02)
-      S-->>C: erro de estoque (item afetado)
-      C-->>F: resposta de erro
-      F-->>U: informa item afetado e pede ajuste do carrinho
-    else estoque suficiente
-      S->>PG: aprovarPagamento(total)
-      PG-->>S: pagamento aprovado (simulado)
-      S->>DB: cria pedido "Pendente" + itens, fixa total (RN-06) e decrementa estoque (RN-03)
-      DB-->>S: pedido criado
-      S-->>C: pedido
-      C-->>F: 201 Pedido criado
-      F->>F: esvazia o carrinho
-      F-->>U: exibe confirmação do pedido
-    end
-  end
-```
-
-//Caso de Uso Mermaid
-
-```mermaid
-flowchart LR
-  U["Usuário"]
-  C["Cliente"]
-  A["Administrador"]
-  C -- "é um" --> U
-  A -- "é um" --> U
-
-  subgraph SISTEMA["Sistema de Pedidos"]
-    direction LR
-    LOGIN(["Autenticar-se<br/>RF-02, RF-11"])
-
-    CAD(["Cadastrar-se<br/>RF-01"])
-    CAT(["Visualizar catálogo<br/>RF-03"])
-    DET(["Visualizar detalhes do produto<br/>RF-04"])
-    ADD(["Adicionar produto ao carrinho<br/>RF-05"])
-    ALT(["Alterar / remover item do carrinho<br/>RF-06"])
-    CAR(["Visualizar carrinho e total<br/>RF-07"])
-    FIN(["Finalizar pedido<br/>RF-08"])
-    HIS(["Consultar histórico e status<br/>RF-09"])
-    CANC(["Cancelar pedido<br/>RF-10"])
-
-    EST(["Validar estoque<br/>RN-02"])
-    TOT(["Calcular total no servidor<br/>RF-17"])
-    PAG(["Efetuar pagamento simulado"])
-    DEV(["Devolver estoque<br/>RN-08"])
-
-    PCAD(["Cadastrar produto<br/>RF-12"])
-    PED(["Editar produto<br/>RF-13"])
-    PREM(["Remover produto<br/>RF-14"])
-    PINA(["Inativar produto"])
-    PEST(["Controlar estoque<br/>RF-15"])
-    PLIS(["Listar pedidos recebidos<br/>RF-16"])
-    PSTA(["Atualizar status do pedido<br/>RF-18"])
-    TRANS(["Validar transição de status<br/>RN-07"])
-  end
-
-  U --- LOGIN
-  C --- CAD & CAT & DET & ADD & ALT & CAR & FIN & HIS & CANC
-  A --- PCAD & PED & PREM & PEST & PLIS & PSTA
-
-  ADD -. "«include»" .-> EST
-  ALT -. "«include»" .-> EST
-  FIN -. "«include»" .-> EST
-  FIN -. "«include»" .-> TOT
-  FIN -. "«include»" .-> PAG
-  CANC -. "«include»" .-> DEV
-  PSTA -. "«include»" .-> TRANS
-  PINA -. "«extend» [produto vinculado a pedidos]" .-> PREM
-```
-
-//Caso de Uso PlantUML
-
-```plantuml
-@startuml
-left to right direction
-skinparam packageStyle rectangle
-skinparam shadowing false
-skinparam usecase {
-  BackgroundColor #FFFFFF
-  BorderColor #333333
-}
-
-actor "Usuário" as U
-actor "Cliente" as C
-actor "Administrador" as A
-U <|-- C
-U <|-- A
-
-rectangle "Sistema de Pedidos" {
-  usecase "Autenticar-se\n(RF-02, RF-11)" as UC_LOGIN
-
-  usecase "Cadastrar-se\n(RF-01)" as UC_CAD
-  usecase "Visualizar catálogo\n(RF-03)" as UC_CAT
-  usecase "Visualizar detalhes\ndo produto (RF-04)" as UC_DET
-  usecase "Adicionar produto\nao carrinho (RF-05)" as UC_ADD
-  usecase "Alterar / remover item\ndo carrinho (RF-06)" as UC_ALT
-  usecase "Visualizar carrinho\ne total (RF-07)" as UC_CAR
-  usecase "Finalizar pedido\n(RF-08)" as UC_FIN
-  usecase "Consultar histórico\ne status (RF-09)" as UC_HIS
-  usecase "Cancelar pedido\n(RF-10)" as UC_CANC
-
-  usecase "Validar estoque\n(RN-02)" as UC_EST
-  usecase "Calcular total\nno servidor (RF-17)" as UC_TOT
-  usecase "Efetuar pagamento\nsimulado" as UC_PAG
-  usecase "Devolver estoque\n(RN-08)" as UC_DEV
-
-  usecase "Cadastrar produto\n(RF-12)" as UC_PCAD
-  usecase "Editar produto\n(RF-13)" as UC_PED
-  usecase "Remover produto\n(RF-14)" as UC_PREM
-  usecase "Inativar produto" as UC_PINA
-  usecase "Controlar estoque\n(RF-15)" as UC_PEST
-  usecase "Listar pedidos\nrecebidos (RF-16)" as UC_PLIS
-  usecase "Atualizar status\ndo pedido (RF-18)" as UC_PSTA
-  usecase "Validar transição\nde status (RN-07)" as UC_TRANS
-}
-
-U --> UC_LOGIN
-
-C --> UC_CAD
-C --> UC_CAT
-C --> UC_DET
-C --> UC_ADD
-C --> UC_ALT
-C --> UC_CAR
-C --> UC_FIN
-C --> UC_HIS
-C --> UC_CANC
-
-A --> UC_PCAD
-A --> UC_PED
-A --> UC_PREM
-A --> UC_PEST
-A --> UC_PLIS
-A --> UC_PSTA
-
-UC_ADD ..> UC_EST : <<include>>
-UC_ALT ..> UC_EST : <<include>>
-UC_FIN ..> UC_EST : <<include>>
-UC_FIN ..> UC_TOT : <<include>>
-UC_FIN ..> UC_PAG : <<include>>
-UC_CANC ..> UC_DEV : <<include>>
-UC_PSTA ..> UC_TRANS : <<include>>
-UC_PINA ..> UC_PREM : <<extend>>\n[produto vinculado\na pedidos]
-@enduml
-````
-
-//Classes
-
-```mermaid
-classDiagram
-  direction LR
-
-  class Usuario {
-    -int id
-    -string nome
-    -string email
-    -string senhaHash
-    -Perfil perfil
-    +validarSenha(string senha) bool
-  }
-  class Produto {
-    -int id
-    -string nome
-    -string descricao
-    -decimal preco
-    -int estoque
-    -bool ativo
-    +temEstoque(int qtd) bool
-    +decrementarEstoque(int qtd) void
-    +devolverEstoque(int qtd) void
-    +inativar() void
-  }
-  class Carrinho {
-    +adicionarItem(Produto p, int qtd) void
-    +alterarQuantidade(Produto p, int qtd) void
-    +removerItem(Produto p) void
-    +calcularTotal() decimal
-  }
-  class ItemCarrinho {
-    -int quantidade
-    +subtotal() decimal
-  }
-  class Pedido {
-    -int id
-    -date dataCriacao
-    -StatusPedido status
-    -decimal total
-    +calcularTotal() decimal
-    +cancelar() void
-    +atualizarStatus(StatusPedido novo) void
-  }
-  class ItemPedido {
-    -int quantidade
-    -decimal precoUnitario
-    +subtotal() decimal
-  }
-  class Perfil {
-    <<enumeration>>
-    CLIENTE
-    ADMINISTRADOR
-  }
-  class StatusPedido {
-    <<enumeration>>
-    PENDENTE
-    CONFIRMADO
-    ENTREGUE
-    CANCELADO
-  }
-
-  Usuario "1" --> "0..*" Pedido : realiza
-  Usuario "1" --> "0..1" Carrinho : possui
-  Carrinho "1" *-- "0..*" ItemCarrinho : contém
-  Pedido "1" *-- "1..*" ItemPedido : contém
-  ItemCarrinho "0..*" --> "1" Produto : refere-se a
-  ItemPedido "0..*" --> "1" Produto : refere-se a
-  Usuario --> Perfil
-  Pedido --> StatusPedido
-```
-
-
-
-## 11. Anexos e Referências
+## 10. Anexos e Referências
 
 - Link para protótipos / wireframes: *(a preencher)*
 - Link para repositório de código: *(a preencher)*
