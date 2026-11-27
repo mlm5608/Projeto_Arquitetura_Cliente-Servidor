@@ -207,6 +207,39 @@ Sistema web de pedidos composto por um **cliente** (front-end em **React**, com 
   - [ ] Login com credenciais inválidas é rejeitado com mensagem genérica.
 - **Requisitos relacionados:** RF-01, RNF-04
 
+#### RF-03 — Catálogo de produtos
+- **Descrição:** O sistema deve permitir que o cliente visualize a lista de produtos disponíveis, com busca por nome; produtos inativos não são exibidos e produtos sem estoque são sinalizados como "Esgotado".
+- **Ator(es):** Cliente (a consulta à API é pública)
+- **Pré-condições:** Aplicação em execução.
+- **Fluxo principal:**
+  1. Usuário acessa o catálogo.
+  2. Sistema exibe os produtos ativos.
+  3. Opcionalmente, usuário busca por nome e o sistema filtra a lista.
+- **Fluxos alternativos / exceções:**
+  - Busca sem resultados → sistema exibe "Nenhum produto encontrado.".
+- **Pós-condições:** Lista de produtos exibida.
+- **Critérios de aceite:**
+  - [ ] Produtos inativos não aparecem no catálogo.
+  - [ ] Produto sem estoque é sinalizado como "Esgotado".
+  - [ ] A busca por parte do nome filtra a lista.
+- **Requisitos relacionados:** RF-04, RN-10
+
+#### RF-04 — Detalhes do produto
+- **Descrição:** O sistema deve permitir que o cliente visualize os detalhes de um produto específico.
+- **Ator(es):** Cliente (a consulta à API é pública)
+- **Pré-condições:** Produto cadastrado e ativo.
+- **Fluxo principal:**
+  1. Usuário seleciona um produto no catálogo.
+  2. Sistema exibe os detalhes do produto.
+- **Fluxos alternativos / exceções:**
+  - Produto inativo ou inexistente → sistema informa "Produto não encontrado" (HTTP 404).
+  - Produto sem estoque → exibido como "Esgotado", sem formulário de compra.
+- **Pós-condições:** Detalhes do produto exibidos.
+- **Critérios de aceite:**
+  - [ ] Detalhes correspondem ao produto selecionado.
+  - [ ] Produto esgotado não pode ser adicionado ao carrinho pela página.
+- **Requisitos relacionados:** RF-03, RF-05, RN-10
+
 #### RF-05 a RF-07 — Carrinho de compras
 - **Descrição:** O sistema deve permitir montar um carrinho com produtos do catálogo, respeitando o estoque disponível, exibindo o total calculado. O carrinho é persistido no banco de dados e vinculado ao cliente autenticado.
 - **Ator(es):** Cliente autenticado
@@ -417,7 +450,17 @@ Caso o projeto evolua para uso com dados reais de usuários (fora do contexto ac
 
 ### 4.4 Mapeamento RNF × ISO 25010 × LGPD
 
-*(não informado na documentação original)*
+| ID | Categoria | Referência normativa | Requisito(s) funcional(is) relacionado(s) |
+|---|---|---|---|
+| RNF-01 | Eficiência de Desempenho (ISO 25010) | ISO/IEC 25010 | RF-03, RF-05 a RF-08 |
+| RNF-02 | Confiabilidade (ISO 25010) | ISO/IEC 25010 | RF-08, RF-10, RF-18 |
+| RNF-03 | Usabilidade (ISO 25010) | ISO/IEC 25010 | RF-03, RF-05 a RF-08 |
+| RNF-04 | Segurança (ISO 25010) | LGPD Art. 46 (boa prática; ver seção 4.3) | RF-01, RF-02, RF-11, RF-19, RF-20 |
+| RNF-05 | Manutenibilidade (ISO 25010) | ISO/IEC 25010 | Todos |
+| RNF-06 | Compatibilidade (ISO 25010) | ISO/IEC 25010 | Todos os que usam a API |
+| RNF-07 | Portabilidade (ISO 25010) | ISO/IEC 25010 | Todos |
+| RNF-08 | Adequação Funcional (ISO 25010) | ISO/IEC 25010 | RF-07, RF-08, RF-17 |
+| RNF-09 | Usabilidade (ISO 25010) | ISO/IEC 25010 | RF-01 a RF-18 (telas) |
 
 ---
 
@@ -593,29 +636,29 @@ UC_PINA ..> UC_PREM : <<extend>>\n[produto vinculado\na pedidos]
 
 | Ator | Descrição | Casos de uso associados |
 |---|---|---|
-| Cliente | Ator do sistema: navega, compra e acompanha pedidos | Autenticar-se, Cadastrar-se, Visualizar catálogo, Visualizar detalhes do produto, Adicionar produto ao carrinho, Alterar / remover item do carrinho, Visualizar carrinho e total, Finalizar pedido, Consultar histórico e status, Cancelar pedido |
-| Administrador | Ator do sistema: gerencia produtos e pedidos | Autenticar-se, Cadastrar produto, Editar produto, Remover produto, Controlar estoque, Listar pedidos recebidos, Atualizar status do pedido |
+| Cliente | Ator do sistema: navega, compra e acompanha pedidos | UC-01 a UC-10: Autenticar-se, Cadastrar-se, Visualizar catálogo, Visualizar detalhes do produto, Adicionar produto ao carrinho, Alterar / remover item do carrinho, Visualizar carrinho e total, Finalizar pedido, Consultar histórico e status, Cancelar pedido |
+| Administrador | Ator do sistema: gerencia produtos e pedidos | UC-01, UC-11 a UC-16: Autenticar-se, Cadastrar produto, Editar produto, Remover produto, Controlar estoque, Listar pedidos recebidos, Atualizar status do pedido |
 
 **Lista de casos de uso**
 
 | ID | Caso de uso | Ator(es) | Requisito(s) funcional(is) relacionado(s) |
 |---|---|---|---|
-| — | Autenticar-se | Cliente, Administrador | RF-02, RF-11 |
-| — | Cadastrar-se | Cliente | RF-01 |
-| — | Visualizar catálogo | Cliente | RF-03 |
-| — | Visualizar detalhes do produto | Cliente | RF-04 |
-| — | Adicionar produto ao carrinho | Cliente | RF-05 |
-| — | Alterar / remover item do carrinho | Cliente | RF-06 |
-| — | Visualizar carrinho e total | Cliente | RF-07 |
-| — | Finalizar pedido | Cliente | RF-08 |
-| — | Consultar histórico e status | Cliente | RF-09 |
-| — | Cancelar pedido | Cliente | RF-10 |
-| — | Cadastrar produto | Administrador | RF-12 |
-| — | Editar produto | Administrador | RF-13 |
-| — | Remover produto | Administrador | RF-14 |
-| — | Controlar estoque | Administrador | RF-15 |
-| — | Listar pedidos recebidos | Administrador | RF-16 |
-| — | Atualizar status do pedido | Administrador | RF-18 |
+| UC-01 | Autenticar-se | Cliente, Administrador | RF-02, RF-11 |
+| UC-02 | Cadastrar-se | Cliente | RF-01 |
+| UC-03 | Visualizar catálogo | Cliente | RF-03 |
+| UC-04 | Visualizar detalhes do produto | Cliente | RF-04 |
+| UC-05 | Adicionar produto ao carrinho | Cliente | RF-05 |
+| UC-06 | Alterar / remover item do carrinho | Cliente | RF-06 |
+| UC-07 | Visualizar carrinho e total | Cliente | RF-07 |
+| UC-08 | Finalizar pedido | Cliente | RF-08 |
+| UC-09 | Consultar histórico e status | Cliente | RF-09 |
+| UC-10 | Cancelar pedido | Cliente | RF-10 |
+| UC-11 | Cadastrar produto | Administrador | RF-12 |
+| UC-12 | Editar produto | Administrador | RF-13 |
+| UC-13 | Remover produto | Administrador | RF-14 |
+| UC-14 | Controlar estoque | Administrador | RF-15 |
+| UC-15 | Listar pedidos recebidos | Administrador | RF-16 |
+| UC-16 | Atualizar status do pedido | Administrador | RF-18 |
 
 ### 6.2 Visão arquitetural
 
@@ -681,7 +724,7 @@ Em resumo, o caminho de uma requisição é:
 
 ### 6.6 Modelo de dados
 
-Modelo relacional implementado em `server/database/schema.sql` (MySQL, mecanismo InnoDB). Nomes de tabelas e colunas estão em inglês; a primeira coluna indica a classe correspondente do diagrama de classes (seção 6.7). O diagrama entidade-relacionamento (DER) ainda não foi elaborado e será incluído na seção 6, junto aos demais diagramas.
+Modelo relacional implementado em `server/database/schema.sql` (MySQL, mecanismo InnoDB). Nomes de tabelas e colunas estão em inglês; a primeira coluna indica a classe correspondente do diagrama de classes (seção 6.7). O diagrama entidade-relacionamento (DER) está ao final desta seção.
 
 | Tabela (classe) | Colunas principais | Chaves e restrições |
 |---|---|---|
@@ -697,6 +740,63 @@ Observações:
 - Correspondência dos valores: `PENDING` = Pendente, `CONFIRMED` = Confirmado, `DELIVERED` = Entregue, `CANCELLED` = Cancelado; `CUSTOMER` = Cliente, `ADMIN` = Administrador.
 - O endereço de entrega fica na tabela `users` (CEP, número e complemento).
 - A conta de administrador e os produtos de exemplo são criados por `server/database/seed.js`.
+
+**Diagrama entidade-relacionamento (DER)**
+
+```mermaid
+erDiagram
+    users ||--o| carts : possui
+    users ||--o{ orders : realiza
+    carts ||--o{ cart_items : contem
+    orders ||--|{ order_items : contem
+    products ||--o{ cart_items : referenciado
+    products ||--o{ order_items : referenciado
+    users {
+        int id PK
+        string name
+        string email UK
+        string password_hash
+        string role
+        string zip_code
+        string address_number
+        string address_complement
+        datetime created_at
+    }
+    products {
+        int id PK
+        string name
+        string description
+        decimal price
+        int stock
+        string image_url
+        boolean active
+        datetime created_at
+    }
+    carts {
+        int id PK
+        int user_id FK, UK
+    }
+    cart_items {
+        int id PK
+        int cart_id FK
+        int product_id FK
+        int quantity
+    }
+    orders {
+        int id PK
+        int user_id FK
+        string status
+        decimal total
+        datetime created_at
+    }
+    order_items {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal unit_price
+    }
+```
 
 ### 6.7 Diagrama de classes
 
@@ -773,7 +873,16 @@ classDiagram
 
 **Descrição das principais classes**
 
-*(não informado na documentação original)*
+| Classe | Responsabilidade | Requisito(s) relacionado(s) |
+|---|---|---|
+| Usuario | Dados e perfil do usuário; validação de senha | RF-01, RF-02, RF-11, RN-01 |
+| Produto | Dados do produto, controle de estoque e inativação | RF-03, RF-04, RF-12 a RF-15, RN-02, RN-10 |
+| Carrinho | Adiciona, altera e remove itens; calcula o total | RF-05 a RF-07, RN-02 |
+| ItemCarrinho | Quantidade e subtotal de um produto no carrinho | RF-05 a RF-07 |
+| Pedido | Total, status, cancelamento e transições | RF-08 a RF-10, RF-17, RF-18, RN-04, RN-06, RN-07 |
+| ItemPedido | Quantidade, preço unitário da compra e subtotal | RF-08, RF-09, RN-06 |
+| Perfil | Enumeração dos perfis de acesso | RF-19 |
+| StatusPedido | Enumeração dos status do pedido | RF-18, RN-07 |
 
 ### 6.8 Diagrama de sequência
 
