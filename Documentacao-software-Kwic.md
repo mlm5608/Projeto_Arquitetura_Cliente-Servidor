@@ -1168,6 +1168,6 @@ Conforme a documentação original, não há testes automatizados (unitários/in
 ## 10. Anexos e Referências
 
 - Link para protótipos / wireframes: *(a preencher)*
-- Link para repositório de código: *(a preencher)*
+- Link para repositório de código: https://github.com/mlm5608/Projeto_Arquitetura_Cliente-Servidor/tree/main/orders-system
 - Link para backlog / board: *(a preencher, se o grupo optar por usar um)*
 - Documentos de referência: ISO/IEC 25010 (características de qualidade de software)
